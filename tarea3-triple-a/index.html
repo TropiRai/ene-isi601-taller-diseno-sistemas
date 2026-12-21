@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Holding Triple A – Sistema de asistencia</title>
+<meta name="claude:search" content="Prototipo web de un sistema interno de registro de asistencia y gestión de usuarios para un holding de tres empresas. Tiene ingreso con roles, panel con totales por empresa, administración de usuarios, registro de entrada y salida, y reportes por estado civil, comuna y asistencia. Estilo de panel administrativo verde oscuro con acentos ámbar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef2f0;--ink:#16302f;--muted:#5b716f;--card:#fff;--line:#d6e0dd;--brand:#0f3d3e;--brand-ink:#fff;--accent:#e8a317;--accent-ink:#2a1d00;--soft:#e3efec;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a1a;--ink:#e6f0ee;--muted:#9bb3b0;--card:#142828;--line:#274241;--brand:#0a2b2c;--soft:#1b3837;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0c1a1a;--ink:#e6f0ee;--muted:#9bb3b0;--card:#142828;--line:#274241;--brand:#0a2b2c;--soft:#1b3837;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,Segoe UI,Arial,sans-serif;font-size:15px}
+header{background:var(--brand);color:var(--brand-ink);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.1rem;letter-spacing:.2px}
+.logo i{font-style:normal;color:var(--accent)}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe3df;font:inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.who{font-size:.85rem;color:#cfe3df;display:flex;gap:10px;align-items:center}
+.cap{max-width:1000px;margin:14px auto 0;padding:0 18px;color:var(--muted);font-size:.85rem}
+main{max-width:1000px;margin:8px auto 40px;padding:0 18px}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:1.4rem;margin:10px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.kpi b{font-size:1.9rem;display:block;line-height:1.1}.kpi span{color:var(--muted);font-size:.85rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1}
+label{font-size:.8rem;font-weight:600;color:var(--muted)}
+input[type=text],input[type=password],input[type=date],select{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+select:disabled{opacity:.65}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.dan{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:.9rem}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td.n,th.n{text-align:right}
+.pg{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--muted);font-size:.85rem}
+.bar{display:inline-block;height:10px;background:var(--accent);border-radius:5px;vertical-align:middle}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:400;color:var(--ink)}
+.chk input{width:18px;height:18px}
+#login{max-width:400px;margin:30px auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--brand);color:#fff;padding:10px 18px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:5}
+.toast.on{opacity:1}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:4px 0}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Triple <i>A</i></div>
+  <nav id="nav" class="hide">
+    <button data-go="1">Panel</button><button data-go="2">Usuarios</button><button data-go="4">Asistencia</button><button data-go="5">Reportes</button>
+  </nav>
+  <div class="who hide" id="who"><span id="quien"></span><button class="btn sec sm" id="salir" style="color:#fff;border-color:#4c7370">Cerrar sesión</button></div>
+</header>
+<p class="cap" id="cap"></p>
+<main>
+
+<section class="screen on" id="s0">
+  <div class="card" id="login">
+    <h2>Ingreso al sistema</h2>
+    <div class="f"><label for="usr">Usuario o correo</label><input type="text" id="usr" placeholder="nombre@triplea.cl"></div>
+    <div class="f" style="margin-top:10px"><label for="pwd">Contraseña</label><input type="password" id="pwd" placeholder="••••••••"></div>
+    <div class="f" style="margin-top:10px"><label for="rol">Perfil de acceso (demo)</label>
+      <select id="rol"><option>Directorio</option><option>Gerente de Austral Corp</option><option>Administrador TI</option></select></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="rec"> Recordar sesión</label>
+    <p class="err" id="e0"></p>
+    <button class="btn" id="entrar" style="width:100%">Ingresar</button>
+    <p style="text-align:center;margin:12px 0 0"><button class="link" id="olvido">¿Olvidó su contraseña?</button></p>
+  </div>
+</section>
+
+<section class="screen" id="s1">
+  <h2>Panel principal</h2>
+  <div class="row"><div class="f" style="max-width:260px"><label for="pEmp">Empresa</label><select id="pEmp"></select></div></div>
+  <div class="grid" id="kpis"></div>
+  <div class="card" style="margin-top:16px"><b>Empleados por empresa</b><div class="tw" id="pTab" style="margin-top:8px"></div></div>
+</section>
+
+<section class="screen" id="s2">
+  <h2>Gestión de usuarios</h2>
+  <div class="card">
+    <div class="row">
+      <div class="f"><label for="uQ">Buscar por nombre o RUN</label><input type="text" id="uQ" placeholder="Ej: Soto o 12.345"></div>
+      <div class="f"><label for="uEmp">Filtrar por empresa</label><select id="uEmp"></select></div>
+      <button class="btn" id="nuevo">+ Nuevo usuario</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>RUN</th><th>Nombre</th><th>Empresa</th><th>Comuna</th><th>Estado civil</th><th>Acciones</th></tr></thead><tbody id="uBody"></tbody></table></div>
+    <div class="pg"><span id="uInfo"></span><button class="btn sec sm" id="ant">‹ Anterior</button><button class="btn sec sm" id="sig">Siguiente ›</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s3">
+  <h2 id="fTit">Nuevo usuario</h2>
+  <div class="card">
+    <div class="row"><div class="f"><label for="fRun">RUN</label><input type="text" id="fRun" placeholder="12.345.678-9"></div>
+      <div class="f"><label for="fNom">Nombre</label><input type="text" id="fNom"></div>
+      <div class="f"><label for="fApe">Apellido</label><input type="text" id="fApe"></div></div>
+    <div class="row"><div class="f"><label for="fEc">Estado civil</label><select id="fEc"></select></div>
+      <div class="f"><label for="fCo">Comuna</label><select id="fCo"></select></div>
+      <div class="f"><label for="fEm">Empresa (una sola)</label><select id="fEm"></select></div></div>
+    <div class="row"><div class="f"><label for="fRol">Rol</label><select id="fRol"><option>Empleado</option><option>Gerente</option><option>Administrador TI</option></select></div>
+      <div class="f"><label for="fIng">Fecha de ingreso</label><input type="date" id="fIng" value="2026-12-14"></div>
+      <label class="chk f" style="justify-content:flex-end"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fAct" checked> Usuario activo</span></label></div>
+    <p class="err" id="e3"></p>
+    <button class="btn" id="guardar">Guardar</button> <button class="btn sec" id="cancelar">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="s4">
+  <h2>Registro de asistencia</h2>
+  <div class="card">
+    <div class="row">
+      <div class="f"><label for="aQ">RUN o nombre del empleado</label><input type="text" id="aQ" placeholder="Ej: 12.345.678-9"></div>
+      <div class="f" style="max-width:170px"><label for="aF">Fecha</label><input type="date" id="aF" value="2026-12-14" disabled></div>
+      <button class="btn" id="bEnt">Registrar entrada</button><button class="btn sec" id="bSal">Registrar salida</button>
+    </div>
+    <p class="err" id="e4"></p>
+    <b>Marcas del día</b>
+    <div class="tw" style="margin-top:8px"><table><thead><tr><th>RUN</th><th>Empleado</th><th>Empresa</th><th>Entrada</th><th>Salida</th></tr></thead><tbody id="aBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="screen" id="s5">
+  <h2>Reportes e informes</h2>
+  <div class="card">
+    <div class="row">
+      <div class="f"><label for="rTipo">Tipo de reporte</label><select id="rTipo">
+        <option value="ec">Personal por estado civil</option><option value="co">Personal por comuna</option><option value="tot">Total de empleados por empresa</option>
+        <option value="aemp">Asistencia por empleado</option><option value="aemr">Asistencia por empresa</option></select></div>
+      <div class="f"><label for="rEmp">Empresa</label><select id="rEmp"></select></div>
+      <div class="f"><label for="rDe">Desde</label><input type="date" id="rDe" value="2026-12-07"></div>
+      <div class="f"><label for="rHa">Hasta</label><input type="date" id="rHa" value="2026-12-14"></div>
+    </div>
+    <button class="btn" id="gen">Generar reporte</button>
+    <button class="btn sec" id="xp">Exportar PDF</button> <button class="btn sec" id="xx">Exportar Excel</button>
+  </div>
+  <div class="card hide" id="rRes"><b id="rTit"></b><div class="tw" style="margin-top:8px" id="rTab"></div></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<button class="link" id="tema" style="display:block;margin:0 auto 24px;color:var(--muted)">Cambiar entre tema claro y oscuro</button>
+
+<script>
+var EMP=["Austral Corp","American Tur","Astral Trip"],COM=["Santiago","Providencia","Ñuñoa","Maipú","Las Condes","La Florida","Puente Alto"],EC=["Soltero/a","Casado/a","Divorciado/a","Viudo/a"],ROLES=["Directorio","Gerente","Administrador TI"];
+var NOM=["Camila","Diego","Valentina","Matías","Javiera","Felipe","Constanza","Nicolás","Francisca","Sebastián","Daniela","Tomás","Antonia","Cristóbal","Fernanda"],APE=["González","Muñoz","Rojas","Díaz","Pérez","Soto","Contreras","Silva","Martínez","Sepúlveda","Morales","Rodríguez","López","Fuentes","Hernández"];
+var DIAS=["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14"],HOY="2026-12-14";
+function pad(n){return(n<10?"0":"")+n}
+function run(i){var n=String(10000000+i*1873219),s=n.slice(0,2)+"."+n.slice(2,5)+"."+n.slice(5);return s+"-"+(i%10)}
+var U=[],A=[];
+for(var i=0;i<30;i++){U.push({run:run(i),n:NOM[i%15],a:APE[(i*7+3)%15],ec:EC[(i*3+(i>>2))%4],co:COM[(i*5+(i>>1))%7],em:EMP[i%3],rol:i%10===0?"Gerente":"Empleado",act:i!==17,ing:"2021-0"+(1+i%9)+"-15"});
+ DIAS.forEach(function(d,k){if((i*3+k*5)%7!==0&&!(d===HOY&&i%4===0))A.push({run:run(i),f:d,e:"08:"+pad((i*7+k*11)%40),s:d===HOY?"":"17:"+pad((i*3+k*9)%50)})})}
+var ses=null,pag=0,PP=8,edit=null,del=null,cur=0;
+var CAPS=["Pantalla 1 de 6 · Ingreso","Pantalla 2 de 6 · Panel principal","Pantalla 3 de 6 · Gestión de usuarios","Pantalla 4 de 6 · Crear o editar usuario","Pantalla 5 de 6 · Registro de asistencia","Pantalla 6 de 6 · Reportes e informes"];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function opts(arr,all){return(all?'<option value="">'+all+'</option>':"")+arr.map(function(x){return"<option>"+esc(x)+"</option>"}).join("")}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2600)}
+function emps(){return ses.emp?[ses.emp]:EMP}
+function scope(){return U.filter(function(u){return emps().indexOf(u.em)>-1})}
+function canEdit(){return ses.rol!=="Directorio"}
+function ir(n){cur=n;[].forEach.call(document.querySelectorAll(".screen"),function(s,i){s.classList.toggle("on",i===n)});
+[].forEach.call(document.querySelectorAll("nav button"),function(b){b.classList.toggle("on",+b.dataset.go===n||(n===3&&b.dataset.go==="2"))});$("cap").textContent=CAPS[n];
+if(n===1)panel();if(n===2)users();if(n===4)asist();window.scrollTo(0,0)}
+function fillEmp(id,all){var s=$(id);s.innerHTML=ses.emp?opts([ses.emp]):opts(EMP,all);s.disabled=!!ses.emp}
+function entrar(){var u=$("usr").value.trim(),p=$("pwd").value;
+if(!u||!p){$("e0").textContent="Ingrese su usuario y contraseña.";return}
+var r=$("rol").value;ses={rol:r.indexOf("Gerente")===0?"Gerente":r,emp:r.indexOf("Gerente")===0?"Austral Corp":null,nom:u};
+$("e0").textContent="";$("nav").classList.remove("hide");$("who").classList.remove("hide");$("quien").textContent=ses.rol+(ses.emp?" · "+ses.emp:"");
+["pEmp","uEmp","rEmp"].forEach(function(id){fillEmp(id,"Todas")});$("fEm").innerHTML=ses.emp?opts([ses.emp]):opts(EMP);$("fEm").disabled=!!ses.emp;
+$("nuevo").disabled=!canEdit();ir(1)}
+function panel(){var e=$("pEmp").value,ls=scope().filter(function(u){return!e||u.em===e}),pres=A.filter(function(a){return a.f===HOY&&ls.some(function(u){return u.run===a.run})}).length;
+$("kpis").innerHTML='<div class="kpi"><b>'+ls.length+'</b><span>Empleados registrados</span></div><div class="kpi"><b>'+ls.filter(function(u){return u.act}).length+'</b><span>Usuarios activos</span></div><div class="kpi"><b>'+pres+'</b><span>Con entrada registrada hoy</span></div>';
+var h="<table><thead><tr><th>Empresa</th><th class=n>Empleados</th><th></th></tr></thead><tbody>";var mx=1;
+emps().forEach(function(m){mx=Math.max(mx,U.filter(function(u){return u.em===m}).length)});
+emps().forEach(function(m){var c=U.filter(function(u){return u.em===m}).length;h+="<tr><td>"+m+"</td><td class=n>"+c+'</td><td><span class="bar" style="width:'+Math.round(c/mx*160)+'px"></span></td></tr>'});
+$("pTab").innerHTML=h+"</tbody></table>"}
+function lista(){var q=$("uQ").value.toLowerCase().trim(),e=$("uEmp").value;
+return scope().filter(function(u){return(!e||u.em===e)&&(!q||(u.n+" "+u.a+" "+u.run).toLowerCase().indexOf(q)>-1)})}
+function users(){var l=lista(),tp=Math.max(1,Math.ceil(l.length/PP));if(pag>=tp)pag=tp-1;var v=l.slice(pag*PP,pag*PP+PP),h="";
+v.forEach(function(u){h+="<tr><td>"+u.run+"</td><td>"+esc(u.n+" "+u.a)+(u.act?"":' <small style="color:var(--bad)">(inactivo)</small>')+"</td><td>"+u.em+"</td><td>"+u.co+"</td><td>"+u.ec+"</td><td>";
+if(del===u.run)h+='¿Eliminar? <button class="btn dan sm" data-do="'+u.run+'">Sí</button> <button class="btn sec sm" data-no="1">No</button>';
+else h+='<button class="btn sec sm" data-ed="'+u.run+'"'+(canEdit()?"":" disabled")+'>Editar</button> <button class="btn dan sm" data-del="'+u.run+'"'+(canEdit()?"":" disabled")+">Eliminar</button>";h+="</td></tr>"});
+$("uBody").innerHTML=h||'<tr><td colspan="6">No hay usuarios que coincidan con la búsqueda.</td></tr>';
+$("uInfo").textContent="Página "+(pag+1)+" de "+tp+" · "+l.length+" usuarios";$("ant").disabled=pag===0;$("sig").disabled=pag>=tp-1}
+function abrir(r){edit=r||null;$("fTit").textContent=r?"Editar usuario":"Nuevo usuario";$("e3").textContent="";
+$("fEc").innerHTML=opts(EC);$("fCo").innerHTML=opts(COM);
+var u=r?U.filter(function(x){return x.run===r})[0]:null;
+$("fRun").value=u?u.run:"";$("fRun").disabled=!!u;$("fNom").value=u?u.n:"";$("fApe").value=u?u.a:"";$("fEc").value=u?u.ec:EC[0];$("fCo").value=u?u.co:COM[0];
+$("fEm").value=u?u.em:(ses.emp||EMP[0]);$("fRol").value=u?u.rol:"Empleado";$("fIng").value=u?u.ing:HOY;$("fAct").checked=u?u.act:true;ir(3)}
+function guardar(){var r=$("fRun").value.trim(),n=$("fNom").value.trim(),a=$("fApe").value.trim();
+if(!r||!n||!a){$("e3").textContent="Complete RUN, nombre y apellido.";return}
+if(!edit&&U.some(function(u){return u.run===r})){$("e3").textContent="Ya existe un usuario con ese RUN.";return}
+var o={run:r,n:n,a:a,ec:$("fEc").value,co:$("fCo").value,em:$("fEm").value,rol:$("fRol").value,act:$("fAct").checked,ing:$("fIng").value};
+if(edit){U[U.findIndex(function(u){return u.run===edit})]=o;toast("Usuario actualizado.")}else{U.unshift(o);toast("Usuario creado.")}ir(2)}
+function asist(){var h="";A.filter(function(a){return a.f===HOY}).forEach(function(a){var u=U.filter(function(x){return x.run===a.run})[0];
+if(u&&emps().indexOf(u.em)>-1)h+="<tr><td>"+u.run+"</td><td>"+esc(u.n+" "+u.a)+"</td><td>"+u.em+"</td><td>"+a.e+"</td><td>"+(a.s||"—")+"</td></tr>"});
+$("aBody").innerHTML=h||'<tr><td colspan="5">Aún no hay marcas hoy.</td></tr>'}
+function marcar(t){var q=$("aQ").value.toLowerCase().trim();$("e4").textContent="";
+var c=scope().filter(function(u){return q&&(u.run.toLowerCase()===q||(u.n+" "+u.a).toLowerCase().indexOf(q)>-1)});
+if(!q||c.length!==1){$("e4").textContent=!q?"Escriba el RUN o el nombre del empleado.":c.length?"Hay varios resultados: escriba el RUN completo.":"No se encontró el empleado.";return}
+var u=c[0],d=new Date(),hm=pad(d.getHours())+":"+pad(d.getMinutes()),m=A.filter(function(a){return a.run===u.run&&a.f===HOY})[0];
+if(t==="e"){if(m){$("e4").textContent="Este empleado ya tiene entrada registrada hoy.";return}A.push({run:u.run,f:HOY,e:hm,s:""});toast("Entrada registrada: "+u.n+" "+u.a)}
+else{if(!m){$("e4").textContent="Primero debe registrar la entrada.";return}if(m.s){$("e4").textContent="La salida de hoy ya fue registrada.";return}m.s=hm;toast("Salida registrada: "+u.n+" "+u.a)}
+asist()}
+function tabla(cab,filas,tot){var h="<table><thead><tr>"+cab.map(function(c,i){return"<th"+(i?' class="n"':"")+">"+c+"</th>"}).join("")+"</tr></thead><tbody>";
+filas.forEach(function(f){h+="<tr>"+f.map(function(c,i){return"<td"+(i?' class="n"':"")+">"+c+"</td>"}).join("")+"</tr>"});return h+"</tbody></table>"}
+function generar(){var t=$("rTipo").value,e=$("rEmp").value,de=$("rDe").value,ha=$("rHa").value,es=e?[e]:emps(),ls=U.filter(function(u){return es.indexOf(u.em)>-1}),tit="",cab,f=[];
+function n(fn){return ls.filter(fn).length}
+if(t==="ec"){tit="Personal por estado civil";cab=["Empresa"].concat(EC,["Total"]);es.forEach(function(m){var r=[m];EC.forEach(function(c){r.push(n(function(u){return u.em===m&&u.ec===c}))});r.push(n(function(u){return u.em===m}));f.push(r)})}
+if(t==="co"){tit="Personal por comuna";cab=["Comuna"].concat(es,["Total"]);COM.forEach(function(c){var r=[c];es.forEach(function(m){r.push(n(function(u){return u.em===m&&u.co===c}))});r.push(n(function(u){return u.co===c}));f.push(r)})}
+if(t==="tot"){tit="Total de empleados por empresa";cab=["Empresa","Empleados","Activos"];es.forEach(function(m){f.push([m,n(function(u){return u.em===m}),n(function(u){return u.em===m&&u.act})])});f.push(["<b>Total holding</b>","<b>"+ls.length+"</b>","<b>"+n(function(u){return u.act})+"</b>"])}
+var dh=DIAS.filter(function(d){return d>=de&&d<=ha}).length;
+function reg(r){return A.filter(function(a){return a.run===r&&a.f>=de&&a.f<=ha}).length}
+if(t==="aemp"){tit="Asistencia por empleado ("+de+" a "+ha+")";cab=["Empleado","Empresa","Días con registro","Días hábiles","Asistencia"];ls.forEach(function(u){var r=reg(u.run);f.push([esc(u.n+" "+u.a),u.em,r,dh,dh?Math.round(r/dh*100)+"%":"—"])})}
+if(t==="aemr"){tit="Asistencia por empresa ("+de+" a "+ha+")";cab=["Empresa","Empleados","Registros","Asistencia promedio"];es.forEach(function(m){var l=ls.filter(function(u){return u.em===m}),r=0;l.forEach(function(u){r+=reg(u.run)});f.push([m,l.length,r,dh&&l.length?Math.round(r/(dh*l.length)*100)+"%":"—"])})}
+if(de>ha){toast("La fecha inicial debe ser anterior a la final.");return}
+$("rTit").textContent=tit;$("rTab").innerHTML=tabla(cab,f);$("rRes").classList.remove("hide")}
+$("entrar").onclick=entrar;$("olvido").onclick=function(){toast("Se enviará un enlace de recuperación al correo registrado.")};
+$("salir").onclick=function(){ses=null;$("nav").classList.add("hide");$("who").classList.add("hide");$("pwd").value="";ir(0)};
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){ir(+b.dataset.go)}});
+$("pEmp").onchange=panel;$("uQ").oninput=function(){pag=0;users()};$("uEmp").onchange=function(){pag=0;users()};
+$("ant").onclick=function(){pag--;users()};$("sig").onclick=function(){pag++;users()};
+$("nuevo").onclick=function(){abrir()};$("cancelar").onclick=function(){ir(2)};$("guardar").onclick=guardar;
+$("uBody").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+if(b.dataset.ed)abrir(b.dataset.ed);else if(b.dataset.del){del=b.dataset.del;users()}else if(b.dataset.no){del=null;users()}
+else if(b.dataset["do"]){U=U.filter(function(u){return u.run!==b.dataset["do"]});del=null;toast("Usuario eliminado.");users()}};
+$("bEnt").onclick=function(){marcar("e")};$("bSal").onclick=function(){marcar("s")};
+$("gen").onclick=generar;$("xp").onclick=$("xx").onclick=function(){toast("En la versión final se descarga el archivo del reporte.")};
+$("tema").onclick=function(){var d=document.documentElement,o=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.dataset.theme=o?"light":"dark"};
+$("fEc").innerHTML=opts(EC);$("fCo").innerHTML=opts(COM);$("rTipo").onchange=function(){$("rRes").classList.add("hide")};
+ir(0);
+</script>
+</body>
+</html>

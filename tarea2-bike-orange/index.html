@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bike Orange Tour – Prototipo</title>
+<meta name="claude:search" content="Prototipo interactivo de una app móvil de rutas en bicicleta por Santiago de Chile para turistas y ciudadanos. Se navega por seis pantallas: ingreso con perfil, rutas, mapa, punto de interés con audioguía y reto, reserva de bicicleta con QR y calificación, y panel de operadores turísticos. Estilo naranja y verde azulado, similar a una app de turismo urbano.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9f1f1;--ink:#12343b;--muted:#5a7378;--card:#ffffff;--line:#d3e0e0;--orange:#ff6a13;--orange-ink:#ffffff;--deep:#12343b;--soft:#fff0e5;--shell:#12343b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1d21;--ink:#e8f2f2;--muted:#9bb3b7;--card:#152e33;--line:#254349;--soft:#3a2312;--deep:#e8f2f2;--shell:#050e10}}
+:root[data-theme="dark"]{--bg:#0b1d21;--ink:#e8f2f2;--muted:#9bb3b7;--card:#152e33;--line:#254349;--soft:#3a2312;--deep:#e8f2f2;--shell:#050e10}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,Segoe UI,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px;min-height:100vh}
+h1{font-size:1.15rem;margin:4px 0 2px;font-weight:800}
+.cap{font-size:.85rem;color:var(--muted);margin:0 0 12px;text-align:center;max-width:380px}
+.phone{width:100%;max-width:380px;height:720px;background:var(--card);border:10px solid var(--shell);border-radius:36px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{display:none;flex:1;overflow-y:auto;padding:20px 18px}
+.screen.on{display:block}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--card)}
+.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--muted);padding:10px 1px 12px;font:inherit;font-size:.68rem;cursor:pointer}
+.tabs button.on{color:var(--orange);font-weight:800;box-shadow:inset 0 3px 0 var(--orange)}
+.tabs svg{display:block;margin:0 auto 2px;width:20px;height:20px}
+h2{font-size:1.5rem;margin:0 0 6px;font-weight:800;line-height:1.15}
+p{margin:0 0 12px;line-height:1.45}
+.muted{color:var(--muted);font-size:.9rem}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--orange);color:var(--orange-ink);font:inherit;font-weight:800;padding:14px;font-size:1rem;cursor:pointer;margin-top:10px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.tabs button:focus-visible,.opt:focus-visible,.chip:focus-visible,.star:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+.opt.sel{border-color:var(--orange);background:var(--soft)}
+.opt b{display:block;font-size:1.05rem}
+.opt span{font-size:.85rem;color:var(--muted)}
+.ico{font-size:1.8rem}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=password],select.sel{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:8px;margin:8px 0 14px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:.9rem}
+.chip.sel{background:var(--deep);color:var(--card);border-color:var(--deep)}
+.route{border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.route.rec{border-color:var(--orange)}
+.route h3{margin:0 0 4px;font-size:1.05rem}
+.meta{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin:6px 0 10px}
+.tag{display:inline-block;background:var(--orange);color:var(--orange-ink);font-size:.72rem;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.map{width:100%;border-radius:18px;border:2px solid var(--line);display:block;background:#dcebea}
+.pin{cursor:pointer}
+.pin:focus-visible circle{stroke:var(--deep);stroke-width:3}
+.panel{background:var(--soft);border-radius:16px;padding:14px;margin:12px 0}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .25s}
+.qr{width:150px;height:150px;margin:10px auto;display:block}
+.stars{display:flex;gap:4px;justify-content:center;margin:8px 0}
+.star{background:none;border:0;font-size:2rem;color:var(--line);cursor:pointer;padding:0 2px}
+.star.on{color:var(--orange)}
+.stats{display:flex;gap:8px}
+.stats div{flex:1;background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:1.3rem}
+.stats span{font-size:.75rem;color:var(--muted)}
+.hide{display:none}
+.svc{display:flex;justify-content:space-between;align-items:center;gap:10px}.svc .meta{margin:4px 0 0}
+.mini{border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;border-radius:10px;padding:6px 10px;cursor:pointer}
+.mini.on{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+.route.off{opacity:.55}
+.toggle{background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;margin-top:10px;text-decoration:underline}
+@media (max-width:420px){.phone{height:calc(100vh - 150px);min-height:600px;border-width:6px;border-radius:26px}}
+</style>
+</head>
+<body>
+<h1>Bike Orange Tour</h1>
+<p class="cap" id="cap"></p>
+
+<div class="phone" role="application" aria-label="Prototipo de la app Bike Orange">
+
+<section class="screen on" id="s0">
+  <h2>Recorre Santiago a tu ritmo</h2>
+  <p class="muted">Elige cómo quieres conocer la ciudad.</p>
+  <button class="opt" data-perfil="turista"><span class="ico">🧭</span><div><b>Soy turista</b><span>Lo típico, de forma entretenida y libre</span></div></button>
+  <button class="opt" data-perfil="ciudadano"><span class="ico">🏙️</span><div><b>Vivo en Santiago</b><span>Descubrir lugares que aún no conozco</span></div></button>
+  <label for="correo">Correo</label>
+  <input type="text" id="correo" placeholder="nombre@correo.cl">
+  <label for="clave">Contraseña</label>
+  <input type="password" id="clave" placeholder="••••••••">
+  <button class="btn" id="entrar">Ingresar</button>
+  <button class="btn alt" id="crear">Crear cuenta</button>
+  <p class="muted" id="msg0" style="margin-top:10px;text-align:center"></p>
+</section>
+
+<section class="screen" id="s1">
+  <h2>Rutas para ti</h2>
+  <p class="muted" id="sub1">Elige un tipo de ruta.</p>
+  <div class="chips" role="group" aria-label="Tipo de ruta">
+    <button class="chip sel" data-tipo="tipica">Típicas</button>
+    <button class="chip" data-tipo="desc">Descubrimiento</button>
+  </div>
+  <div id="lista"></div>
+</section>
+
+<section class="screen" id="s2">
+  <h2 id="tRuta">Centro histórico</h2>
+  <p class="muted">Toca un punto del mapa para ver su historia.</p>
+  <svg class="map" viewBox="0 0 320 300" role="img" aria-label="Mapa estilizado de la ruta">
+    <rect width="320" height="300" fill="#dcebea"/>
+    <path d="M0 210 C70 190 120 235 190 215 S290 190 320 200 L320 232 C290 224 230 250 190 246 S70 224 0 242Z" fill="#9ccfe0"/>
+    <text x="14" y="262" font-size="10" fill="#3c6c80">Río Mapocho</text>
+    <g stroke="#fff" stroke-width="7" fill="none"><path d="M0 120H320M0 60H320M80 0V300M170 0V300M250 0V300"/></g>
+    <g fill="#bfe0c4"><rect x="180" y="12" width="60" height="40" rx="8"/><rect x="92" y="130" width="68" height="62" rx="8"/></g>
+    <path id="trazado" d="M50 150 L125 150 L125 90 L210 90 L210 160" fill="none" stroke="#ff6a13" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <g class="pin" tabindex="0" role="button" aria-label="Plaza de Armas" data-lugar="0"><circle cx="125" cy="150" r="13" fill="#12343b"/><text x="125" y="154" text-anchor="middle" font-size="11" fill="#fff">1</text></g>
+    <g class="pin" tabindex="0" role="button" aria-label="Mercado Central" data-lugar="1"><circle cx="125" cy="90" r="13" fill="#12343b"/><text x="125" y="94" text-anchor="middle" font-size="11" fill="#fff">2</text></g>
+    <g class="pin" tabindex="0" role="button" aria-label="Cerro Santa Lucía" data-lugar="2"><circle cx="210" cy="90" r="13" fill="#12343b"/><text x="210" y="94" text-anchor="middle" font-size="11" fill="#fff">3</text></g>
+    <circle cx="50" cy="150" r="9" fill="#ff6a13" stroke="#fff" stroke-width="3"/>
+    <text x="50" y="136" text-anchor="middle" font-size="10" fill="#12343b">Tú estás aquí</text>
+  </svg>
+  <div class="panel"><b>Ciclovías activas</b><p class="muted" style="margin:4px 0 0">El trazado naranja sigue ciclovías y calles de bajo tránsito.</p></div>
+</section>
+
+<section class="screen" id="s3">
+  <span class="tag" id="tagL">Punto 1 de 3</span>
+  <h2 id="tL">Plaza de Armas</h2>
+  <p id="dL"></p>
+  <div class="panel">
+    <b>Audioguía</b>
+    <p class="muted" style="margin:4px 0 0" id="audTxt">1 min 40 s · Español</p>
+    <div class="bar"><i id="barra"></i></div>
+    <button class="btn alt" id="play">▶ Escuchar</button>
+  </div>
+  <div class="panel">
+    <b>Reto del lugar</b>
+    <p style="margin:4px 0 0" id="retoL"></p>
+    <button class="btn" id="check">Marcar como hecho</button>
+  </div>
+</section>
+
+<section class="screen" id="s4">
+  <div id="bici">
+    <h2>Desbloquea tu bicicleta</h2>
+    <p class="muted">Escanea el código en el anclaje o usa este QR en la estación.</p>
+    <svg class="qr" viewBox="0 0 21 21" role="img" aria-label="Código QR de ejemplo" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><g fill="#12343b" id="qrg"></g></svg>
+    <div class="panel"><b>Estación Plaza de Armas</b><p class="muted" style="margin:4px 0 0">Bicicleta BO-214 · 12 disponibles</p></div>
+    <button class="btn" id="reservar">Reservar y desbloquear</button>
+  </div>
+  <div id="fin" class="hide">
+    <h2>¡Recorrido terminado!</h2>
+    <p class="muted">Este es el resumen de tu experiencia.</p>
+    <div class="stats"><div><b id="stP">0/3</b><span>puntos</span></div><div><b>9 km</b><span>recorridos</span></div><div><b>2 h</b><span>en ruta</span></div></div>
+    <div class="panel"><b>¿Cómo estuvo la ruta?</b><div class="stars" id="stars"></div><p class="muted" id="gracias" style="text-align:center;margin:0"></p></div>
+    <button class="btn alt" id="otra">Elegir otra ruta</button>
+  </div>
+  <button class="toggle" id="verFin">Ver resumen del recorrido</button>
+</section>
+
+<section class="screen" id="s5">
+  <span class="tag">Panel de operadores</span>
+  <h2>Mis servicios</h2>
+  <p class="muted">Tours Andes Bike · gestiona tus rutas, servicios y tarifas.</p>
+  <div class="stats"><div><b id="opN">0</b><span>servicios activos</span></div><div><b>38</b><span>reservas del mes</span></div><div><b>4,7★</b><span>calificación</span></div></div>
+  <div id="opL" style="margin-top:12px"></div>
+  <div class="panel">
+    <b id="opT">Agregar servicio</b>
+    <label for="opNom">Nombre del servicio o ruta</label><input type="text" id="opNom" placeholder="Ej: Tour nocturno Lastarria">
+    <label for="opTipo">Tipo</label><select id="opTipo" class="sel"><option>Ruta guiada</option><option>Arriendo de bicicleta</option><option>Ruta autoguiada</option></select>
+    <label for="opPre">Tarifa por persona ($)</label><input type="text" id="opPre" inputmode="numeric" placeholder="Ej: 15000">
+    <p class="muted" id="opMsg" style="margin:6px 0 0;min-height:1.2em"></p>
+    <button class="btn" id="opG">Guardar servicio</button>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Pantallas">
+  <button class="on" data-go="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Inicio</button>
+  <button data-go="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Rutas</button>
+  <button data-go="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</button>
+  <button data-go="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Lugar</button>
+  <button data-go="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8H8"/></svg>Bici</button>
+  <button data-go="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg>Operador</button>
+</nav>
+</div>
+<button class="toggle" id="tema">Cambiar entre tema claro y oscuro</button>
+
+<script>
+var CAPS=["Pantalla 1 de 6 · Ingreso y perfil (RF-01)","Pantalla 2 de 6 · Rutas y recomendación (RF-02, RF-03)","Pantalla 3 de 6 · Mapa con geolocalización (RF-04)","Pantalla 4 de 6 · Información e interacción (RF-05)","Pantalla 5 de 6 · Bicicleta y resumen (RF-06, RF-08)","Pantalla 6 de 6 · Panel de operadores turísticos (RF-07)"];
+var LUG=[
+{n:"Plaza de Armas",d:"Es el punto de origen de Santiago, fundado en 1541. Allí se reúnen la Catedral Metropolitana, el Museo Histórico Nacional y el Correo Central.",r:"Encuentra la placa que recuerda la fundación de la ciudad y toma una foto."},
+{n:"Mercado Central",d:"Un mercado de hierro del siglo XIX, famoso por sus pescados y mariscos. Es el mejor lugar para probar una cazuela o un caldillo de congrio.",r:"Prueba un plato típico chileno y comparte tu favorito."},
+{n:"Cerro Santa Lucía",d:"Un mirador y parque urbano donde Pedro de Valdivia inició la ciudad. Sus escaleras y terrazas ofrecen una vista abierta del centro.",r:"Sube hasta el mirador y cuenta cuántos cerros alcanzas a ver."}];
+var RUT={tipica:[{t:"Centro histórico",h:"2 h",k:"9 km",d:"Fácil",desc:"Plaza de Armas, Mercado Central y Cerro Santa Lucía."},{t:"Cerro San Cristóbal",h:"3 h",k:"14 km",d:"Media",desc:"Parque Metropolitano y su famosa vista."}],
+desc:[{t:"Yungay secreto",h:"1 h 30 min",k:"6 km",d:"Fácil",desc:"Pasajes, murales y casonas del barrio más antiguo."},{t:"Ribera del Mapocho",h:"2 h",k:"11 km",d:"Fácil",desc:"Ciclovía junto al río, lejos del tráfico."}]};
+var perfil=null,tipo="tipica",lugar=0,hechos={},cur=0,suena=false,prog=0,tm=null,nota=0;
+function $(i){return document.getElementById(i)}
+function ir(n){cur=n;[].forEach.call(document.querySelectorAll(".screen"),function(s,i){s.classList.toggle("on",i===n)});
+[].forEach.call(document.querySelectorAll(".tabs button"),function(b,i){b.classList.toggle("on",i===n)});$("cap").textContent=CAPS[n];
+if(n===1)lista();if(n===5)opLista();if(n===3)pintaLugar();$("s"+n).scrollTop=0}
+function lista(){var r=RUT[tipo],h="";
+$("sub1").textContent=perfil==="turista"?"Recomendadas para turistas: empieza por las típicas.":perfil==="ciudadano"?"Recomendadas para ti: prueba las de descubrimiento.":"Elige un tipo de ruta.";
+r.forEach(function(x,i){var rec=(perfil==="turista"&&tipo==="tipica"||perfil==="ciudadano"&&tipo==="desc")&&i===0;
+h+='<div class="route'+(rec?' rec':'')+'">'+(rec?'<span class="tag">Recomendada para ti</span>':'')+'<h3>'+x.t+'</h3><p class="muted" style="margin:0">'+x.desc+'</p><div class="meta"><span>⏱ '+x.h+'</span><span>📍 '+x.k+'</span><span>'+x.d+'</span></div><button class="btn" data-ruta="'+x.t+'" style="margin:0">Ver ruta en el mapa</button></div>'});
+$("lista").innerHTML=h}
+function pintaLugar(){var l=LUG[lugar];$("tagL").textContent="Punto "+(lugar+1)+" de 3";$("tL").textContent=l.n;$("dL").textContent=l.d;$("retoL").textContent=l.r;
+$("check").textContent=hechos[lugar]?"✓ Reto completado":"Marcar como hecho";parar()}
+function parar(){suena=false;clearInterval(tm);prog=0;$("barra").style.width="0";$("play").textContent="▶ Escuchar"}
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){ir(+b.dataset.go)}});
+document.querySelectorAll("[data-perfil]").forEach(function(b){b.onclick=function(){perfil=b.dataset.perfil;tipo=perfil==="turista"?"tipica":"desc";
+document.querySelectorAll("[data-perfil]").forEach(function(x){x.classList.toggle("sel",x===b)});$("msg0").textContent="";
+document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("sel",c.dataset.tipo===tipo)})}});
+$("entrar").onclick=function(){if(!perfil){$("msg0").textContent="Elige primero si eres turista o ciudadano.";return}ir(1)};
+$("crear").onclick=function(){$("msg0").textContent=perfil?"Cuenta de ejemplo creada para el perfil "+perfil+".":"Elige primero tu perfil para crear la cuenta."};
+document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){tipo=c.dataset.tipo;document.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("sel",x===c)});lista()}});
+$("lista").onclick=function(e){var b=e.target.closest("[data-ruta]");if(b){$("tRuta").textContent=b.dataset.ruta;ir(2)}};
+document.querySelectorAll(".pin").forEach(function(p){function go(){lugar=+p.dataset.lugar;ir(3)}p.onclick=go;p.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+$("play").onclick=function(){if(suena){parar();return}suena=true;$("play").textContent="❚❚ Pausar";tm=setInterval(function(){prog+=4;$("barra").style.width=prog+"%";if(prog>=100)parar()},400)};
+$("check").onclick=function(){hechos[lugar]=true;pintaLugar()};
+var q=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,6],[6,6],[0,2],[2,2],[4,2],[6,2],[1,4],[3,4],[5,4],[0,4],[6,4],[2,6],[4,6]];
+var g="";[[0,0],[14,0],[0,14]].forEach(function(o){g+='<path fill-rule="evenodd" d="M'+o[0]+' '+o[1]+'h7v7h-7zM'+(o[0]+1)+' '+(o[1]+1)+'v5h5v-5z"/><rect x="'+(o[0]+2)+'" y="'+(o[1]+2)+'" width="3" height="3"/>'});
+for(var i=0;i<60;i++){var x=8+(i*7)%13,y=(i*11)%21;if(!(x>=7&&x<14&&y<8)&&(i%3!==1))g+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
+for(var j=0;j<40;j++){var xx=(j*5)%21,yy=8+(j*3)%13;if(!(xx<8&&yy>=14)&&(j%2===0))g+='<rect x="'+xx+'" y="'+yy+'" width="1" height="1"/>'}
+$("qrg").innerHTML=g;
+$("reservar").onclick=function(){$("reservar").textContent="✓ Bicicleta desbloqueada. ¡Buen recorrido!"};
+function verFin(){$("bici").classList.add("hide");$("fin").classList.remove("hide");$("verFin").classList.add("hide");$("stP").textContent=Object.keys(hechos).length+"/3"}
+$("verFin").onclick=verFin;
+var OP=[{n:"Centro histórico guiado",t:"Ruta guiada",p:18000,a:true},{n:"Arriendo bicicleta por día",t:"Arriendo de bicicleta",p:12000,a:true},{n:"Barrio Italia al atardecer",t:"Ruta autoguiada",p:9000,a:false}],opE=-1;
+function fmt(n){return "$"+n.toLocaleString("es-CL")}
+function opLista(){var h="";OP.forEach(function(x,i){h+='<div class="route'+(x.a?'':' off')+'"><div class="svc"><div><h3>'+x.n.replace(/</g,"&lt;")+'</h3><div class="meta"><span>'+x.t+'</span><span><b>'+fmt(x.p)+'</b> p/p</span></div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="mini'+(x.a?' on':'')+'" data-opa="'+i+'">'+(x.a?'Activo':'Pausado')+'</button><button class="mini" data-ope="'+i+'">Editar</button></div></div></div>'});
+$("opL").innerHTML=h;$("opN").textContent=OP.filter(function(x){return x.a}).length}
+$("opL").onclick=function(e){var a=e.target.closest("[data-opa]"),d=e.target.closest("[data-ope]");
+if(a){var x=OP[+a.dataset.opa];x.a=!x.a;opLista();return}
+if(d){opE=+d.dataset.ope;var y=OP[opE];$("opNom").value=y.n;$("opTipo").value=y.t;$("opPre").value=y.p;$("opT").textContent="Editar servicio";$("opMsg").textContent="";$("opNom").focus()}};
+$("opG").onclick=function(){var n=$("opNom").value.trim(),pr=parseInt($("opPre").value.replace(/\D/g,""),10);
+if(!n||!(pr>0)){$("opMsg").textContent="Completa el nombre y una tarifa válida.";return}
+if(opE>-1){OP[opE].n=n;OP[opE].t=$("opTipo").value;OP[opE].p=pr;$("opMsg").textContent="✓ Servicio actualizado."}else{OP.push({n:n,t:$("opTipo").value,p:pr,a:true});$("opMsg").textContent="✓ Servicio publicado en la app."}
+opE=-1;$("opT").textContent="Agregar servicio";$("opNom").value="";$("opPre").value="";opLista()};
+$("otra").onclick=function(){$("fin").classList.add("hide");$("bici").classList.remove("hide");$("verFin").classList.remove("hide");$("reservar").textContent="Reservar y desbloquear";ir(1)};
+var st="";for(var s=1;s<=5;s++)st+='<button class="star" data-n="'+s+'" aria-label="'+s+' estrellas">★</button>';$("stars").innerHTML=st;
+$("stars").onclick=function(e){var b=e.target.closest(".star");if(!b)return;nota=+b.dataset.n;document.querySelectorAll(".star").forEach(function(x){x.classList.toggle("on",+x.dataset.n<=nota)});$("gracias").textContent="Gracias por calificar con "+nota+" de 5 estrellas."};
+$("tema").onclick=function(){var d=document.documentElement,oscuro=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.dataset.theme=oscuro?"light":"dark"};
+ir(0);
+</script>
+</body>
+</html>
